@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install lint format test ci ingest tf-plan deploy 
+.PHONY: help install lint format test ci ingest tf-plan deploy up down
 
 help:
 		@echo "Available commands:"
@@ -8,9 +8,11 @@ help:
 		@echo " make format		 -  Auto-format Python code"
 		@echo " make test 		 -  Run pytest suite"
 		@echo " make ci			 -  Run full local CI checks (lint and test)"
-		@echo " make ingest      -  Run the CFPB(data extraction) Lambda locally"
+		@echo " make ingest      -  Run the Banking77(data extraction) Lambda locally"
 		@echo " make tf-plan	 -  Preview AWS terraform changes"
 		@echo " make deploy      -  Run CI checks and then apply Terraform to deploy AWS"
+		@echo " make up          -  Run docker up to initialise a local Postgres vector database"
+		@echo " make down		 -  Close down the local Postgres docker container"
 
 install:
 		pip install --upgrade pip && pip install -r requirements.txt
@@ -33,4 +35,10 @@ tf-plan:
 		cd infra && terraform init -backend=false && terraform plan
 
 deploy: ci
-		infra && terraform apply -auto-approve
+		cd infra && terraform apply -auto-approve
+
+up:
+		docker compose up -d --wait
+
+down:
+		docker compose down -v
