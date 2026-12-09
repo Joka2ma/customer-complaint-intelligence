@@ -3,8 +3,11 @@ from typing import Any
 
 import httpx
 import polars as pl
+import psycopg
 from rich.console import Console
 from rich.table import Table
+
+from src.config import settings
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO,format="%(asctime)s | %(levelname)s | %(message)s")
@@ -44,6 +47,26 @@ def clean_complaints(raw_rows:list[dict[str,Any]]) ->  pl.DataFrame:
         .select("clean_text","label")
     )
 
+def save_to_postgres(cleaned_df:pl.DataFrame) -> int:
+    if len(cleaned_df) == 0:
+        return 0
+    
+    insert_sql = """
+        INSERT INTO bronze.complaints_raw(clean_text,label)
+        VALUES (%s,%s)
+        ON CONFLICT (complaint_id) DO NOTHING;
+    """
+    inserted = 0
+
+    with psycopg.connect(settings.database_url) as conn:
+        with conn.cursor() as cur:
+            for clean_text,label in cleaned_df.iter_rows():
+                cur.execute(insert_sql,(clean_text,int(label)))
+                inserted +=cur.rowcount
+        conn.commit()
+    return inserted
+
+
 def lambda_handler(event:dict[str,Any]| None =None,context:Any= None) -> dict[str,Any]:
     event = event or {}
     limit = int(event.get("limit",500))
@@ -51,13 +74,15 @@ def lambda_handler(event:dict[str,Any]| None =None,context:Any= None) -> dict[st
     logger.info("fetching %d banking complaints ...",limit)
     raw_rows = fetch_complaints_data(limit=limit)
     cleaned_df = clean_complaints(raw_rows)
+    inserted_count = save_to_postgres(cleaned_df)
 
-    logger.info("Cleaned %d valid complaints.",len(cleaned_df))
+    logger.info("Inserted %d new complaints into bronze.complaints_raw.",inserted_count)
 
     return {
         "statusCode":200,
         "fetched_count": len(raw_rows),
-        "cleaned_count": len(cleaned_df)
+        "cleaned_count": len(cleaned_df),
+        "inserted_count":inserted_count
 
     }
 

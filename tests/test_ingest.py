@@ -2,7 +2,12 @@ from unittest.mock import patch
 
 import pytest
 
-from src.ingest import clean_complaints, fetch_complaints_data, lambda_handler
+from src.ingest import (
+    clean_complaints,
+    fetch_complaints_data,
+    lambda_handler,
+    save_to_postgres,
+)
 
 
 def test_fetch_fails_fast_on_non_positive_limit():
@@ -41,5 +46,21 @@ def test_lambda_handler_returns_summary(mock_fetch,valid_single_complaint):
 
     # Assert
     assert response["statusCode"] == 200
-    assert response["cleaned_count"] == 1
+    assert response["inserted_count"] == 1
+
+def test_save_to_postgress_is_implemented(db_conn,sample_raw_complaints):
+    # Arrange
+     
+    df = clean_complaints(sample_raw_complaints)
+
+    # Act
+
+    first_inserted = save_to_postgres(df)
+    second_inserted = save_to_postgres(df)
+
+    # Assert 
+
+    assert first_inserted == 1
+    assert second_inserted == 0
+
 

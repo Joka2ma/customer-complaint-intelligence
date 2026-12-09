@@ -15,9 +15,11 @@ polars-runtime-32==2.2.0
 psycopg==3.3.10
 psycopg-binary==3.3.10
 pydantic==2.14.4
+pydantic-settings==2.16.4
 pydantic_core==2.50.5
 Pygments==2.21.0
 pytest==9.2.0
+python-dotenv==1.2.4
 rich==15.0.0
 ruff==0.17.6
 typing-inspection==0.4.5

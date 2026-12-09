@@ -3,7 +3,7 @@
 An end-to-end data and machine learning pipeline that ingests customer banking queries and complaints, cleans and models them in a Medallion architecture, classifies complaint categories using a pre-trained language model, and drafts policy-grounded responses using PydanticAI and RAG.
 
 ## Architecture Overview
-1. **Ingestion (`src/ingest.py`):** AWS Lambda-ready Python pipeline fetching the BANKING77 dataset via `httpx` and `Polars`, enforcing fail-fast validation and clean text normalization.
+1. **Ingestion (`src/ingest.py` & `src/config.py`):** AWS Lambda-ready Python pipeline fetching the BANKING77 dataset via `httpx` and `Polars`, enforcing fail-fast validation, and writing idempotently to `bronze.complaints_raw` in PostgreSQL.
 2. **Warehouse & Modeling:** PostgreSQL (`pgvector`) structured into `bronze`, `silver`, and `gold` Medallion layers via `dbt`.
 3. **NLP Classifier:** Lightweight pre-trained embeddings + `scikit-learn` classifier.
 4. **Agentic RAG Assistant:** PydanticAI + Gemini grounded in local compliance playbooks to prevent hallucinations.
