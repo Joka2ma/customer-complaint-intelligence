@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install lint format test ci ingest tf-plan deploy up down
+.PHONY: help install lint format test ci ingest tf-plan deploy up down dbt
 
 help:
 		@echo "Available commands:"
@@ -13,6 +13,7 @@ help:
 		@echo " make deploy      -  Run CI checks and then apply Terraform to deploy AWS"
 		@echo " make up          -  Run docker up to initialise a local Postgres vector database"
 		@echo " make down		 -  Close down the local Postgres docker container"
+		@echo " make dbt		 - 	Running Dbt transorm tests and build"
 
 install:
 		pip install --upgrade pip && pip install -r requirements.txt
@@ -35,10 +36,13 @@ tf-plan:
 		cd infra && terraform init -backend=false && terraform plan
 
 deploy: ci
-		cd infra && terraform apply -auto-approve
+		cd infra && terraform apply -auto-approve 
 
 up:
 		docker compose up -d --wait
 
 down:
 		docker compose down -v
+
+dbt:
+		cd transform && DBT_PROFILES_DIR=. dbt seed && DBT_PROFILES_DIR=. dbt build --full-refresh

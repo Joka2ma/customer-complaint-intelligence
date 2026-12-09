@@ -5,3 +5,5 @@ __pycache__
 .*tfstate
 .*tfstate.backup
 .terraform/
+transform/target/
+transform/logs/

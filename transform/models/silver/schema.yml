@@ -1,0 +1,22 @@
+version:  2
+
+models:
+  - name: stg_complaints
+    columns:
+      - name: complaint_id
+        tests:
+          - unique
+          - not_null
+      - name: label_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('intent_lookup')
+                field: label_id
+      - name: intent_name
+        tests:
+          - not_null
+      - name: clean_text
+        tests:
+          - not_null

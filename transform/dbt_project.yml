@@ -1,0 +1,19 @@
+name : "complaint_intelligence"
+version: "1.0.0"
+profile: "complaint_intelligence"
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+
+models:
+  complaint_intelligence:
+    silver:
+      +schema: silver
+      +materialised: view
+    gold:
+      +schema: gold
+      +materialised: view
+
+seeds:
+  complaint_intelligence:
+    +schema: silver

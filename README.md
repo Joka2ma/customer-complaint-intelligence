@@ -19,7 +19,7 @@ make ingest    # Run ingestion pipeline locally
 ## Project Milestones
 - [x] **Milestone 1:** Project skeleton, CI/CD Makefile, and initial documentation
 - [x] **Milestone 2:** TDD BANKING77 ingestion & Polars cleaning Lambda
-- [ ] **Milestone 3:** PostgreSQL (`pgvector`) & `dbt` Medallion models
+- [X] **Milestone 3:** PostgreSQL (`pgvector`) & `dbt` Medallion models
 - [ ] **Milestone 4:** NLP classifier training & evaluation
 - [ ] **Milestone 5:** PydanticAI + RAG chatbot interface
 - [ ] **Milestone 6:** Terraform AWS deployment & final portfolio polish
