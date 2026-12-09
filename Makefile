@@ -16,7 +16,7 @@ install:
 		pip install --upgrade pip && pip install -r requirements.txt
 
 lint:
-		ruff check src tests
+		ruff check --fix src tests
 
 format:
 		ruff format src tests
@@ -24,8 +24,7 @@ format:
 test: 
 		pytest -v
 
-ci:
-		lint test
+ci:     lint test
 
 ingest:
 		python -m src.ingest
@@ -33,5 +32,5 @@ ingest:
 tf-plan:
 		cd infra && terraform init -backend=false && terraform plan
 
-deploy: 
-		ci infra && terraform apply -auto-approve
+deploy: ci
+		infra && terraform apply -auto-approve
