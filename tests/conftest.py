@@ -8,8 +8,8 @@ from src.config import settings
 def sample_raw_complaints():
     return [
         {"text": "  I am still waiting\n  on my card?  ", "label": 11},
-        {"text": "Too short", "label": 11}, 
-        {"text": None, "label": 11}, 
+        {"text": "Too short", "label": 11},
+        {"text": None, "label": 11},
     ]
 
 
@@ -22,8 +22,8 @@ def valid_single_complaint():
         }
     ]
 
-@pytest.fixture
 
+@pytest.fixture
 def db_conn():
     with psycopg.connect(settings.database_url) as conn:
         with conn.cursor() as cur:

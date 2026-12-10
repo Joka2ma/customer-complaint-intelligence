@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install lint format test ci ingest tf-plan deploy up down dbt
+.PHONY: help install lint format test ci ingest tf-plan deploy up down dbt train
 
 help:
 		@echo "Available commands:"
@@ -14,6 +14,7 @@ help:
 		@echo " make up          -  Run docker up to initialise a local Postgres vector database"
 		@echo " make down		 -  Close down the local Postgres docker container"
 		@echo " make dbt		 - 	Running Dbt transorm tests and build"
+		@echo " make train       -  Train and Evaluate the Logistic Model"
 
 install:
 		pip install --upgrade pip && pip install -r requirements.txt
@@ -46,3 +47,6 @@ down:
 
 dbt:
 		cd transform && DBT_PROFILES_DIR=. dbt seed && DBT_PROFILES_DIR=. dbt build --full-refresh
+
+train:
+		python -m src.train_model
